@@ -1,0 +1,22 @@
+{
+  "name": "vticket-e2e",
+  "version": "1.0.0",
+  "description": "Playwright E2E test framework (Page Object Model) for VTicket",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:smoke": "playwright test tests/smoke",
+    "test:auth": "playwright test --project=guest --project=rbac --project=api --grep-invert @heavy",
+    "test:auth:heavy": "playwright test --project=guest --grep @heavy",
+    "test:rbac": "playwright test --project=rbac --project=api tests/rbac tests/api/rbac-api.spec.js",
+    "test:setup": "playwright test --project=setup",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "dotenv": "^16.5.0"
+  }
+}
+

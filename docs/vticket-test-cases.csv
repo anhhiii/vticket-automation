@@ -1,0 +1,107 @@
+﻿Feature,Test Case ID,Test Case Description,Prerequisites,Test Data,Test Scenario,Step #,Step Details,Expected Results,Actual Results,Status
+1. XÁC THỰC & PHÂN QUYỀN (AUTH & RBAC),TC_AUTH_001,Đăng nhập thành công với tài khoản USER,"1. Hệ thống VTicket (FE, BE, MongoDB, Redis) đang hoạt động.
+2. Tài khoản USER đã kích hoạt (ACTIVE, isVerified = true).
+3. Trình duyệt chưa đăng nhập.","1. Email: user@vticket.com
+2. Password: Password123!",Verify that a registered USER can log in with valid email and password and be redirected to the Home page.,1,Mở trình duyệt và truy cập trang Đăng nhập (/login).,"Hiển thị tiêu đề VTICKET, ô Email (#email), ô Password (#password) và nút Đăng nhập.",,Not executed
+,TC_AUTH_001,,,,,2,Nhập user@vticket.com vào ô Email.,Ô Email hiển thị giá trị user@vticket.com.,,Not executed
+,TC_AUTH_001,,,,,3,Nhập Password123! vào ô Password.,Ô Password hiển thị ký tự ẩn.,,Not executed
+,TC_AUTH_001,,,,,4,Nhấn nút Đăng nhập.,"Nút chuyển sang Đang đăng nhập..., gọi API POST /api/v1/auth/login trả về HTTP 200 kèm token và user.",,Not executed
+,TC_AUTH_001,,,,,5,Quan sát điều hướng và thanh Header sau khi đăng nhập.,"Chuyển hướng về Trang chủ (/), lưu token và user vào localStorage, Header hiển thị nút Menu tài khoản.",,Not executed
+1. XÁC THỰC & PHÂN QUYỀN (AUTH & RBAC),TC_AUTH_002,Đăng nhập thành công với tài khoản ADMIN,"1. Hệ thống đang hoạt động, tài khoản ADMIN đã tồn tại và kích hoạt.
+2. Trình duyệt chưa đăng nhập.","1. Email: admin@vticket.com
+2. Password: Password123!",Verify that an ADMIN user is automatically redirected to /admin/dashboard upon successful login.,1,Truy cập trang Đăng nhập (/login).,Hiển thị đầy đủ form đăng nhập.,,Not executed
+,TC_AUTH_002,,,,,2,Nhập admin@vticket.com vào ô Email và Password123! vào ô Password.,Các ô nhập liệu nhận đúng giá trị.,,Not executed
+,TC_AUTH_002,,,,,3,Nhấn nút Đăng nhập.,"Đăng nhập thành công, tự động chuyển hướng sang /admin/dashboard và hiển thị AdminLayout.",,Not executed
+1. XÁC THỰC & PHÂN QUYỀN (AUTH & RBAC),TC_AUTH_003,Đăng nhập thất bại khi sai mật khẩu,"1. Hệ thống đang hoạt động.
+2. Tài khoản user@vticket.com đã tồn tại trong DB.","1. Email: user@vticket.com
+2. Password: WrongPassword@999",Verify that entering an incorrect password displays an error message and keeps the user on /login.,1,Truy cập trang Đăng nhập (/login).,Hiển thị form đăng nhập.,,Not executed
+,TC_AUTH_003,,,,,2,Nhập user@vticket.com vào ô Email và WrongPassword@999 vào ô Password.,Các trường hiển thị giá trị vừa nhập.,,Not executed
+,TC_AUTH_003,,,,,3,Nhấn nút Đăng nhập.,"API trả về lỗi; người dùng ở lại /login, hiển thị thông báo lỗi màu đỏ và không lưu token.",,Not executed
+1. XÁC THỰC & PHÂN QUYỀN (AUTH & RBAC),TC_AUTH_004,Đăng xuất tài khoản xóa phiên làm việc,1. Người dùng đã đăng nhập thành công (USER) và đang ở Trang chủ (/).,1. Tài khoản đang đăng nhập: user@vticket.com,Verify that logging out clears token/user from localStorage and restores guest Header actions.,1,"Trên thanh Header, nhấn vào nút Menu tài khoản.","Menu dropdown mở ra, hiển thị thông tin user và nút Đăng xuất.",,Not executed
+,TC_AUTH_004,,,,,2,Nhấn nút Đăng xuất.,"Điều hướng về /, xóa token và user khỏi localStorage, Header hiển thị lại nút Đăng nhập và Đăng ký.",,Not executed
+1. XÁC THỰC & PHÂN QUYỀN (AUTH & RBAC),TC_AUTH_005,Đăng ký tài khoản mới và chuyển sang trang Xác thực OTP,"1. Hệ thống đang hoạt động, dịch vụ gửi email/OTP sẵn sàng.
+2. Email đăng ký chưa tồn tại trong DB.","1. Họ và Tên: Nguyễn Văn Test
+2. Email: newuser_e2e@vticket.com
+3. Password: Test@12345
+4. Confirm Password: Test@12345",Verify that submitting valid registration data creates an account and redirects to /verify-otp.,1,Truy cập trang Đăng ký (/register).,"Hiển thị 4 ô: Họ và Tên, Email, Password, Confirm Password và nút Đăng ký.",,Not executed
+,TC_AUTH_005,,,,,2,"Nhập đầy đủ Họ và Tên, Email, Password, Confirm Password theo Test Data.",Các trường nhận đúng dữ liệu đã nhập.,,Not executed
+,TC_AUTH_005,,,,,3,Nhấn nút Đăng ký.,Gọi API đăng ký thành công và chuyển hướng sang /verify-otp.,,Not executed
+1. XÁC THỰC & PHÂN QUYỀN (AUTH & RBAC),TC_AUTH_006,Kiểm tra validation mã OTP trên trang Verify OTP,1. Người dùng vừa đăng ký xong và đang ở trang /verify-otp (có location.state.email).,1. Mã OTP không hợp lệ: 123,Verify that submitting an OTP shorter than 6 digits displays a validation error without calling API.,1,"Tại trang /verify-otp, nhập 123 vào ô Nhập mã OTP.",Ô input hiển thị 123.,,Not executed
+,TC_AUTH_006,,,,,2,Nhấn nút Xác thực OTP.,"Hiển thị lỗi ""Mã OTP phải là mã bao gồm 6 chữ số."" và giữ nguyên ở /verify-otp.",,Not executed
+1. XÁC THỰC & PHÂN QUYỀN (AUTH & RBAC),TC_AUTH_007,Quên mật khẩu - Validation định dạng Email ở Bước 1,"1. Hệ thống đang hoạt động, trình duyệt chưa đăng nhập.",1. Email sai định dạng: abc-khong-hop-le,Verify that entering an invalid email format on Forgot Password step 1 shows a validation error.,1,Truy cập trang Quên mật khẩu (/forgot-password).,Hiển thị ô nhập email và nút Gửi mã xác thực.,,Not executed
+,TC_AUTH_007,,,,,2,Nhập abc-khong-hop-le vào ô Email và nhấn Gửi mã xác thực.,"Hiển thị lỗi ""Định dạng email không hợp lệ"" và không chuyển sang Bước 2.",,Not executed
+1. XÁC THỰC & PHÂN QUYỀN (AUTH & RBAC),TC_AUTH_008,Phân quyền RBAC - Chặn truy cập trang trái quyền,"1. Hệ thống đang hoạt động với 3 tài khoản seed (USER, ORGANIZER, ADMIN).","1. Route User: /my-tickets
+2. Route Organizer: /organizer/events
+3. Route Admin: /admin/dashboard",Verify that unauthenticated guests redirect to /login and authenticated users accessing higher-role routes are blocked (/403 or /).,1,"Ở trạng thái Guest, truy cập /my-tickets và /admin/dashboard.",Hệ thống chuyển hướng về trang /login.,,Not executed
+,TC_AUTH_008,,,,,2,"Đăng nhập tài khoản USER, truy cập /admin/dashboard và /organizer/events.","Hệ thống từ chối truy cập, chuyển hướng sang /403 hoặc /.",,Not executed
+,TC_AUTH_008,,,,,3,"Đăng nhập tài khoản ORGANIZER, truy cập /admin/users.","Hệ thống từ chối truy cập, chuyển hướng sang /403 hoặc /.",,Not executed
+2. KHÁM PHÁ & TÌM KIẾM SỰ KIỆN (EVENTS),TC_EVT_001,Tìm kiếm sự kiện từ thanh tìm kiếm trên Header,"1. Hệ thống đang hoạt động.
+2. Trong DB có ít nhất 1 sự kiện công khai khớp từ khóa.",1. Từ khóa tìm kiếm: Concert,Verify that submitting a keyword in the Header search bar navigates to /events?keyword=... and displays matching events.,1,Mở Trang chủ (/).,"Header hiển thị ô tìm kiếm (aria-label=""Tìm kiếm sự kiện"").",,Not executed
+,TC_EVT_001,,,,,2,Nhập từ khóa Concert vào ô tìm kiếm và nhấn Enter.,Chuyển hướng sang /events?keyword=Concert.,,Not executed
+,TC_EVT_001,,,,,3,Quan sát danh sách sự kiện trả về.,Hiển thị các thẻ sự kiện khớp từ khóa Concert.,,Not executed
+2. KHÁM PHÁ & TÌM KIẾM SỰ KIỆN (EVENTS),TC_EVT_002,Lọc sự kiện theo Danh mục và Sắp xếp danh sách,1. Hệ thống có ít nhất 2 danh mục sự kiện và dữ liệu sự kiện tương ứng.,"1. Danh mục: Chọn 1 danh mục cụ thể
+2. Sắp xếp: name_asc (Tên (A-Z))",Verify that selecting a category button and changing sort order updates URL query params and re-renders the event grid.,1,Truy cập Trang Danh sách sự kiện (/events).,"Hiển thị nút Tất cả, các nút danh mục và ô chọn sắp xếp.",,Not executed
+,TC_EVT_002,,,,,2,Nhấn vào một nút danh mục cụ thể.,"Nút danh mục active, URL cập nhật ?categoryId=... và danh sách lọc theo danh mục.",,Not executed
+,TC_EVT_002,,,,,3,Đổi giá trị ô sắp xếp sang Tên (A-Z).,"URL cập nhật sort=name_asc, danh sách sắp xếp lại theo thứ tự A-Z.",,Not executed
+2. KHÁM PHÁ & TÌM KIẾM SỰ KIỆN (EVENTS),TC_EVT_003,Xem chi tiết sự kiện và chuyển đổi các Tab thông tin,1. Có ít nhất 1 sự kiện đang mở bán (SELLING) trong hệ thống.,1. Sự kiện mục tiêu: Sự kiện đầu tiên trên trang /events,"Verify that opening an event detail page renders event info, tabs, and booking sidebar correctly.",1,"Tại /events, nhấn Xem chi tiết trên thẻ sự kiện đầu tiên.","Chuyển sang /events/:idOrSlug, hiển thị thông tin và nút Chọn vé ngay / Chọn suất & vé.",,Not executed
+,TC_EVT_003,,,,,2,Nhấn chuyển qua tab Vé & Sơ đồ.,"Hiển thị danh sách suất diễn, sơ đồ ghế preview (nếu có) và bảng giá hạng vé.",,Not executed
+,TC_EVT_003,,,,,3,Nhấn chuyển qua tab Ban tổ chức.,Hiển thị thông tin thẻ Ban tổ chức (EventOrganizerCard).,,Not executed
+2. KHÁM PHÁ & TÌM KIẾM SỰ KIỆN (EVENTS),TC_EVT_004,Chặn nút mua vé khi đăng nhập bằng ADMIN hoặc ORGANIZER,"1. Đang đăng nhập bằng ADMIN hoặc ORGANIZER.
+2. Có sự kiện đang mở bán (SELLING).",1. Tài khoản: admin@vticket.com hoặc organizer@vticket.com,"Verify that the booking sidebar button is disabled with text ""Chỉ khách hàng được mua vé"" for non-USER roles.",1,Đăng nhập bằng tài khoản ADMIN hoặc ORGANIZER.,Phiên đăng nhập hợp lệ.,,Not executed
+,TC_EVT_004,,,,,2,Mở trang chi tiết sự kiện đang mở bán (/events/:idOrSlug).,"Nút ở EventBookingSidebar hiển thị ""Chỉ khách hàng được mua vé"" và ở trạng thái disabled.",,Not executed
+"3. ĐẶT VÉ, SƠ ĐỒ GHẾ & THANH TOÁN (BOOKING & CHECKOUT)",TC_BKG_001,Đặt vé chế độ tự động (AUTO) thành công đến trang Thanh toán,"1. Đã đăng nhập USER (user@vticket.com).
+2. Có sự kiện SELLING với hạng vé ACTIVE còn số lượng.",1. Số lượng vé: 1 vé của hạng vé đầu tiên đang mở bán,"Verify that selecting ticket quantity and clicking ""Tiếp tục đặt vé ›"" creates a PENDING_PAYMENT order and navigates to /orders/:id.",1,Mở chi tiết sự kiện đang mở bán và nhấn Chọn vé ngay / Chọn suất & vé.,Chuyển sang /events/:idOrSlug/booking (qua phòng chờ nếu có).,,Not executed
+,TC_BKG_001,,,,,2,Chọn suất diễn đang mở bán tại Chọn suất diễn (nếu có nhiều suất).,Bảng giá vé cập nhật theo suất diễn.,,Not executed
+,TC_BKG_001,,,,,3,Nhấn nút Tăng số lượng <tên hạng vé> 1 lần.,"Số lượng hiển thị 1, cập nhật Tổng cộng, nút Tiếp tục đặt vé › được kích hoạt.",,Not executed
+,TC_BKG_001,,,,,4,Nhấn nút Tiếp tục đặt vé ›.,Tạo đơn hàng thành công và chuyển sang /orders/:id với trạng thái Chờ thanh toán và đồng hồ 15 phút.,,Not executed
+"3. ĐẶT VÉ, SƠ ĐỒ GHẾ & THANH TOÁN (BOOKING & CHECKOUT)",TC_BKG_002,Chọn ghế trực tiếp trên Sơ đồ ghế SVG (Chế độ MANUAL),"1. Đã đăng nhập USER.
+2. Có sự kiện SELLING có sơ đồ ghế seatSelectionMode = MANUAL và còn ghế trống.","1. Ghế chọn: Ghế đầu tiên có aria-label chứa ""còn trống""",Verify that clicking an available seat on the SVG seat map marks it as selected and updates the ticket summary.,1,Truy cập /events/:idOrSlug/booking của sự kiện sơ đồ ghế MANUAL.,"Hiển thị svg[aria-label=""Sơ đồ ghế""] và chú thích màu ghế.",,Not executed
+,TC_BKG_002,,,,,2,"Nhấn vào một ghế (circle[role=""button""]) có aria-label chứa ""còn trống"".","Ghế chuyển sang ""đã chọn"" (màu xanh #10b981), số lượng vé tăng lên 1 và hiện mã ghế ở cột phải.",,Not executed
+,TC_BKG_002,,,,,3,Nhấn nút Tiếp tục đặt vé ›.,Tạo đơn hàng giữ đúng ghế đã chọn và chuyển sang /orders/:id.,,Not executed
+"3. ĐẶT VÉ, SƠ ĐỒ GHẾ & THANH TOÁN (BOOKING & CHECKOUT)",TC_BKG_003,Kiểm tra giới hạn số lượng vé tối đa mỗi đơn (maxTickets),"1. Đã đăng nhập USER, đang ở trang đặt vé của sự kiện có giới hạn maxTicketsPerOrder và còn đủ vé.",1. Số lần nhấn tăng: maxTickets + 1 lần,"Verify that exceeding maxTicketsPerOrder triggers the warning alert ""Giới hạn số lượng vé"".",1,Nhấn Tăng số lượng liên tiếp đến đạt mức maxTickets.,Số lượng dừng ở maxTickets.,,Not executed
+,TC_BKG_003,,,,,2,Nhấn Tăng số lượng thêm 1 lần nữa.,"Hiển thị Alert ""Giới hạn số lượng vé"" với nội dung ""Mỗi đơn được mua tối đa {maxTickets} vé.""",,Not executed
+"3. ĐẶT VÉ, SƠ ĐỒ GHẾ & THANH TOÁN (BOOKING & CHECKOUT)",TC_ORD_001,Kiểm tra ràng buộc thông tin & điều khoản trước khi thanh toán SePay,1. Đã tạo đơn hàng PENDING_PAYMENT và đang ở /orders/:id.,"1. Họ tên: Nguyễn Văn User
+2. SĐT: 0901234567
+3. Email: user@vticket.com","Verify that ""Thanh toán qua SePay"" remains disabled until buyer fields are filled and the terms checkbox is checked.",1,Mở trang /orders/:id khi chưa tick checkbox điều khoản.,Nút Thanh toán qua SePay ở trạng thái disabled.,,Not executed
+,TC_ORD_001,,,,,2,"Xóa trống ô Họ và tên (#buyer-fullName), sau đó tick checkbox điều khoản.",Nút Thanh toán qua SePay vẫn bị disabled.,,Not executed
+,TC_ORD_001,,,,,3,"Điền đầy đủ #buyer-fullName, #buyer-phone, #buyer-email và giữ nguyên tick checkbox.",Nút Thanh toán qua SePay chuyển sang trạng thái enabled.,,Not executed
+"3. ĐẶT VÉ, SƠ ĐỒ GHẾ & THANH TOÁN (BOOKING & CHECKOUT)",TC_ORD_002,Khởi tạo thanh toán qua SePay,"1. Đang ở /orders/:id với đơn PENDING_PAYMENT còn hạn.
+2. Đã điền đủ thông tin người mua và tick điều khoản.",1. Buyer: Nguyễn Văn User / 0901234567 / user@vticket.com,"Verify that clicking ""Thanh toán qua SePay"" calls the checkout API and submits a POST form to pay.sepay.vn or pay-sandbox.sepay.vn.",1,Điền đủ thông tin người mua và tick ô checkbox điều khoản.,Nút Thanh toán qua SePay được kích hoạt.,,Not executed
+,TC_ORD_002,,,,,2,Bật intercept mạng cho **/pay*.sepay.vn/** (trong E2E) và nhấn Thanh toán qua SePay.,Gọi API checkout thành công và gửi form POST sang pay.sepay.vn hoặc pay-sandbox.sepay.vn.,,Not executed
+"3. ĐẶT VÉ, SƠ ĐỒ GHẾ & THANH TOÁN (BOOKING & CHECKOUT)",TC_ORD_003,Hộp thoại xác nhận khi rời trang Đơn hàng đang chờ thanh toán,1. Đang ở /orders/:id với đơn hàng PENDING_PAYMENT.,1. Không yêu cầu dữ liệu nhập,"Verify that browser back navigation triggers the ""Hủy đơn hàng?"" dialog with ""Ở lại"" and ""Hủy đơn"" actions.",1,"Khi đang ở /orders/:id, nhấn nút Back của trình duyệt.","Hiển thị hộp thoại (role=""dialog"") ""Hủy đơn hàng?"" với 2 nút Hủy đơn và Ở lại.",,Not executed
+,TC_ORD_003,,,,,2,Nhấn nút Ở lại.,"Hộp thoại đóng lại, giữ nguyên trang /orders/:id và đơn hàng.",,Not executed
+,TC_ORD_003,,,,,3,"Nhấn Back lần nữa để mở lại hộp thoại, sau đó nhấn Hủy đơn.",Gọi API hủy đơn và điều hướng quay về trang sự kiện.,,Not executed
+4. VÉ CỦA TÔI & SÀN RESALE (MY TICKETS & RESALE),TC_RSL_001,Lọc danh sách Vé của tôi theo trạng thái,1. Đã đăng nhập bằng tài khoản USER.,"1. Tabs: Tất cả, Có thể bán lại, Đang bán lại, Đã check-in",Verify that clicking each filter tab on My Tickets updates the active button style and filters the ticket list.,1,Truy cập trang Vé của tôi (/my-tickets).,Hiển thị tiêu đề Vé của tôi và 4 nút lọc trạng thái.,,Not executed
+,TC_RSL_001,,,,,2,"Nhấn lần lượt Có thể bán lại, Đang bán lại, Đã check-in rồi quay lại Tất cả.","Nút đang chọn active màu xanh, danh sách vé lọc khớp trạng thái hoặc hiện thông báo trống.",,Not executed
+4. VÉ CỦA TÔI & SÀN RESALE (MY TICKETS & RESALE),TC_RSL_002,Đăng bán lại vé từ trang Vé của tôi,1. Tài khoản USER sở hữu ít nhất 1 vé có trạng thái Có thể bán lại.,1. Giá bán lại hợp lệ: 100000,"Verify that submitting a valid resale listing updates the ticket status to ""Đang bán lại"".",1,"Tại /my-tickets, chọn bộ lọc Có thể bán lại.",Hiển thị các vé đủ điều kiện bán lại.,,Not executed
+,TC_RSL_002,,,,,2,"Nhấn nút đăng bán lại trên thẻ vé, nhập giá bán lại hợp lệ và xác nhận.","Hiển thị thông báo Thành công, vé chuyển sang Đang bán lại và xuất hiện trên /resales.",,Not executed
+4. VÉ CỦA TÔI & SÀN RESALE (MY TICKETS & RESALE),TC_RSL_003,Tìm kiếm và xem chi tiết vé trên Sàn Resale,1. Có ít nhất 1 tin bán lại (AVAILABLE) trên hệ thống.,1. Từ khóa tìm kiếm: Tên sự kiện đang có vé bán lại,Verify that searching on /resales and opening a listing displays ticket resale details.,1,Truy cập /resales.,Hiển thị danh sách các sự kiện đang có vé bán lại.,,Not executed
+,TC_RSL_003,,,,,2,Nhập từ khóa vào ô tìm kiếm và nhấn tìm.,Danh sách lọc đúng sự kiện khớp từ khóa.,,Not executed
+,TC_RSL_003,,,,,3,Chọn một sự kiện và mở chi tiết tin bán vé (/resales/:id).,"Hiển thị đầy đủ thông tin vé, giá bán lại và nút mua vé.",,Not executed
+5. HỒ SƠ CÁ NHÂN & ĐĂNG KÝ BTC (PROFILE),TC_PRF_001,Cập nhật thông tin cá nhân trên trang Profile,1. Đã đăng nhập bằng tài khoản USER.,"1. Họ tên mới: Nguyễn Văn User Updated
+2. SĐT mới: 0912345678",Verify that updating personal profile information persists across page reloads.,1,Truy cập /profile (tab Thông tin cá nhân).,Hiển thị thông tin hiện tại của tài khoản.,,Not executed
+,TC_PRF_001,,,,,2,Cập nhật Họ tên và Số điện thoại mới rồi nhấn lưu thay đổi.,Hiển thị thông báo cập nhật thành công.,,Not executed
+,TC_PRF_001,,,,,3,Tải lại trang (F5).,Thông tin mới vẫn hiển thị chính xác.,,Not executed
+5. HỒ SƠ CÁ NHÂN & ĐĂNG KÝ BTC (PROFILE),TC_PRF_002,Kiểm tra validation đổi mật khẩu yếu hoặc không khớp,1. Đã đăng nhập USER và đang ở /profile?tab=security.,"1. Mật khẩu hiện tại: Password123!
+2. Mật khẩu mới yếu: abcdef12",Verify that weak new passwords trigger validation error messages inside the Change Password modal.,1,"Tại /profile?tab=security, nhấn mở hộp thoại Đổi mật khẩu.",Hiển thị modal Đổi mật khẩu với 3 trường nhập liệu.,,Not executed
+,TC_PRF_002,,,,,2,"Nhập Password123! vào mật khẩu hiện tại, abcdef12 vào mật khẩu mới và xác nhận, rồi nhấn Lưu.","Hiển thị lỗi ""Mật khẩu mới phải chứa ít nhất 1 chữ cái in hoa (A-Z)"" và giữ nguyên modal.",,Not executed
+6. DIỄN ĐÀN (FORUM),TC_FRM_001,Xem danh sách bài viết và tìm kiếm trên Diễn đàn,1. Có bài viết đã được đăng trên diễn đàn.,1. Từ khóa tìm kiếm: Tiêu đề hoặc nội dung bài viết đang có,Verify that searching on /forum filters the post feed by keyword.,1,Truy cập /forum.,Hiển thị danh sách bài viết và thanh tìm kiếm.,,Not executed
+,TC_FRM_001,,,,,2,Nhập từ khóa tìm kiếm và thực hiện lọc.,Danh sách cập nhật hiển thị các bài viết khớp từ khóa.,,Not executed
+6. DIỄN ĐÀN (FORUM),TC_FRM_002,Tạo bài viết mới và thêm bình luận,1. Đã đăng nhập bằng tài khoản USER.,"1. Tiêu đề: Chia sẻ kinh nghiệm đi concert VTicket
+2. Nội dung: Bài viết kiểm thử tự động E2E.
+3. Bình luận: Bình luận kiểm thử E2E.",Verify that an authenticated user can create a forum post and add a comment on /forum/:id.,1,"Tại /forum, nhấn tạo bài viết mới, nhập tiêu đề và nội dung rồi bấm đăng bài.",Bài viết mới được tạo và hiển thị trên danh sách diễn đàn.,,Not executed
+,TC_FRM_002,,,,,2,"Mở chi tiết bài viết vừa tạo (/forum/:id), nhập bình luận và bấm gửi.",Bình luận mới xuất hiện ngay trong phần bình luận của bài viết.,,Not executed
+7. BAN TỔ CHỨC (ORGANIZER PORTAL),TC_ORG_001,Truy cập Dashboard và Quản lý sự kiện của Ban tổ chức,1. Đã đăng nhập bằng tài khoản ORGANIZER (organizer@vticket.com).,1. Tài khoản: organizer@vticket.com,Verify that an ORGANIZER can view /organizer/dashboard and /organizer/events with full sidebar navigation.,1,Truy cập /organizer/dashboard.,Hiển thị #organizer-sidebar và các thẻ thống kê Dashboard của BTC.,,Not executed
+,TC_ORG_001,,,,,2,Nhấn Quản lý sự kiện trên sidebar để vào /organizer/events.,"Hiển thị bảng danh sách sự kiện, bộ lọc và 2 tab (Sự kiện, Sơ đồ ghế).",,Not executed
+7. BAN TỔ CHỨC (ORGANIZER PORTAL),TC_ORG_002,Tạo mới sự kiện và kiểm tra tab Sơ đồ ghế,"1. Đã đăng nhập ORGANIZER và đang ở /organizer/events.
+2. Có ít nhất 1 danh mục sự kiện.","1. Tên sự kiện: Sự kiện E2E Test 2026
+2. Địa điểm, mô tả, suất diễn, hạng vé hợp lệ","Verify that an ORGANIZER can open the create event modal, save a new event, and switch to the seat-maps tab.",1,"Nhấn Tạo sự kiện mới, điền đầy đủ thông tin bắt buộc và nhấn Lưu.",Hiển thị thông báo tạo thành công và sự kiện mới xuất hiện trong bảng.,,Not executed
+,TC_ORG_002,,,,,2,Chuyển sang tab Sơ đồ ghế trên /organizer/events.,Hiển thị bảng danh sách sơ đồ ghế (SeatMapTable) và nút tạo sơ đồ mới.,,Not executed
+7. BAN TỔ CHỨC (ORGANIZER PORTAL),TC_ORG_003,Truy cập trang Quản lý vé và Check-in,1. Đã đăng nhập ORGANIZER.,1. Tài khoản: organizer@vticket.com,Verify that /organizer/tickets and /organizer/check-in load properly for an ORGANIZER.,1,"Trên #organizer-sidebar, nhấn Quản lý vé (/organizer/tickets).","Trang Quản lý vé tải thành công, không có lỗi.",,Not executed
+,TC_ORG_003,,,,,2,"Trên #organizer-sidebar, nhấn Quản lý check-in (/organizer/check-in).","Trang Check-in tải thành công, hiển thị giao diện nhập/quét mã vé.",,Not executed
+8. QUẢN TRỊ VIÊN (ADMIN PORTAL),TC_ADM_001,Admin truy cập đầy đủ các trang quản trị trên Sidebar,1. Đã đăng nhập bằng tài khoản ADMIN (admin@vticket.com).,"1. Sidebar: Dashboard, Quản lý người dùng, Xét duyệt Ban Tổ Chức, Quản lý danh mục, Quản lý sự kiện, Quản lý diễn đàn, Quản lý hệ thống",Verify that an ADMIN can navigate to every admin management route without errors.,1,Truy cập /admin/dashboard.,Hiển thị Dashboard thống kê và thanh sidebar Admin.,,Not executed
+,TC_ADM_001,,,,,2,Nhấn lần lượt qua từng mục trên sidebar.,"Tất cả trang đều tải thành công, hiển thị đúng nội dung và không bị lỗi chuyển hướng.",,Not executed
+8. QUẢN TRỊ VIÊN (ADMIN PORTAL),TC_ADM_002,"Admin thêm, chỉnh sửa và xóa Danh mục sự kiện",1. Đã đăng nhập ADMIN và đang ở /admin/categories.,"1. Tên danh mục mới: Danh mục E2E Test
+2. Tên sau khi sửa: Danh mục E2E Updated","Verify that an ADMIN can create, edit, and delete an event category.",1,"Tại /admin/categories, nhấn Thêm danh mục, nhập Danh mục E2E Test và bấm Lưu.",Thông báo thêm thành công; Danh mục E2E Test xuất hiện trong bảng.,,Not executed
+,TC_ADM_002,,,,,2,"Nhấn Chỉnh sửa trên dòng Danh mục E2E Test, đổi tên thành Danh mục E2E Updated và bấm Lưu.",Thông báo cập nhật thành công; bảng hiển thị tên mới Danh mục E2E Updated.,,Not executed
+,TC_ADM_002,,,,,3,Nhấn Xóa trên dòng Danh mục E2E Updated và xác nhận xóa.,Thông báo xóa thành công; danh mục biến mất khỏi bảng.,,Not executed
